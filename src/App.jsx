@@ -7,9 +7,8 @@ import { DietPlanningPage } from './pages/DietPlanningPage';
 import { FollowUpsPage } from './pages/FollowUpsPage';
 import { ImagingPage } from './pages/ImagingPage';
 import { LabTestsPage } from './pages/LabTestsPage';
-import type { AppointmentStatus, ClinicalAlert, NavTab, Patient } from './types/gastro';
 
-const VALID_TABS: NavTab[] = [
+const VALID_TABS = [
   'dashboard',
   'appointments',
   'lab-tests',
@@ -18,19 +17,22 @@ const VALID_TABS: NavTab[] = [
   'diet-planning',
 ];
 
-function getTabFromPath(pathname: string): NavTab {
-  const slug = pathname.replace(/^\/+|\/+$/g, '').toLowerCase() as NavTab;
+function getTabFromPath(pathname) {
+  const slug = pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
   return VALID_TABS.includes(slug) ? slug : 'dashboard';
 }
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<NavTab>(() => getTabFromPath(window.location.pathname));
-  const [patients, setPatients] = useState<Patient[]>(INITIAL_PATIENTS);
-  const [selectedPatientId, setSelectedPatientId] = useState<string>('p-3');
-  const [emrPatientId, setEmrPatientId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState(() => getTabFromPath(window.location.pathname));
+  const [patients, setPatients] = useState(INITIAL_PATIENTS);
+  const [selectedPatientId, setSelectedPatientId] = useState('p-3');
+  const [emrPatientId, setEmrPatientId] = useState(null);
 
   useEffect(() => {
-    if (window.location.pathname === '/' || !VALID_TABS.includes(window.location.pathname.replace(/^\/+|\/+$/g, '') as NavTab)) {
+    if (
+      window.location.pathname === '/' ||
+      !VALID_TABS.includes(window.location.pathname.replace(/^\/+|\/+$/g, ''))
+    ) {
       window.history.replaceState(null, '', `/${activeTab}`);
     }
     const onPopState = () => {
@@ -40,7 +42,7 @@ export function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  const handleNavigate = (tab: NavTab) => {
+  const handleNavigate = (tab) => {
     setEmrPatientId(null);
     setActiveTab(tab);
     const targetPath = `/${tab}`;
@@ -50,7 +52,7 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleOpenPatientEmr = (id: string) => {
+  const handleOpenPatientEmr = (id) => {
     setSelectedPatientId(id);
     setEmrPatientId(id);
     setActiveTab('appointments');
@@ -61,13 +63,13 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleUpdateStatus = (id: string, status: AppointmentStatus) => {
+  const handleUpdateStatus = (id, status) => {
     setPatients((prev) =>
       prev.map((p) => (p.id === id ? { ...p, status } : p))
     );
   };
 
-  const handleAddAlert = (patientId: string, alert: ClinicalAlert) => {
+  const handleAddAlert = (patientId, alert) => {
     setPatients((prev) =>
       prev.map((p) =>
         p.id === patientId ? { ...p, alerts: [alert, ...p.alerts] } : p
@@ -75,13 +77,13 @@ export function App() {
     );
   };
 
-  const handleUpdateAlerts = (patientId: string, alerts: ClinicalAlert[]) => {
+  const handleUpdateAlerts = (patientId, alerts) => {
     setPatients((prev) =>
       prev.map((p) => (p.id === patientId ? { ...p, alerts } : p))
     );
   };
 
-  const handleAddConsultationNote = (patientId: string, summary: string) => {
+  const handleAddConsultationNote = (patientId, summary) => {
     setPatients((prev) =>
       prev.map((p) =>
         p.id === patientId

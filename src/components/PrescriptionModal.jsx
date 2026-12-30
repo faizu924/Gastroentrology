@@ -1,72 +1,54 @@
 import React, { useState } from 'react';
 import { Calendar, ClipboardList, FileText, Pill, Printer, User, X } from 'lucide-react';
 import { DOCTOR_PROFILE } from '../data/gastroData';
-import type { PatientMedItem } from '../data/patientClinicalData';
-import type { Patient } from '../types/gastro';
-
-interface PrescriptionModalProps {
-  patient: Patient;
-  medications: PatientMedItem[];
-  onClose: () => void;
-}
-
-export const PrescriptionModal: React.FC<PrescriptionModalProps> = ({
-  patient,
-  medications,
-  onClose,
-}) => {
-  const [mode, setMode] = useState<'present' | 'previous'>('present');
-
-  const presentRows = medications.map((m, idx) => ({
-    sno: idx + 1,
-    name: m.name,
-    desc: `Gastroenterology targeted therapy for ${patient.diagnosis}.`,
-    dosage: m.name.toLowerCase().includes('ml') ? '15 ml' : '1 Tablet',
-    freqCode: m.freq.includes('BD') ? '1 – 0 – 1' : m.freq.includes('HS') ? '0 – 0 – 1' : '1 – 0 – 0',
-    freqLabel: m.freq,
-    duration: '30 Days',
-    instructions: m.freq.toLowerCase().includes('before')
-      ? 'Take 30 mins before breakfast.'
-      : m.freq.includes('HS')
-      ? 'Take at bedtime with water.'
-      : 'Take after food.',
-  }));
-
-  const previousRows = [
-    {
-      sno: 1,
-      name: 'Pantoprazole 40 mg',
-      desc: 'Proton pump inhibitor for gastric acid suppression.',
-      dosage: '1 Tablet',
-      freqCode: '1 – 0 – 0',
-      freqLabel: '(Morning)',
-      duration: '14 Days',
-      instructions: 'Take before breakfast.',
-    },
-    {
-      sno: 2,
-      name: 'Domperidone 10 mg',
-      desc: 'Prokinetic agent for reflux and early satiety.',
-      dosage: '1 Tablet',
-      freqCode: '1 – 0 – 1',
-      freqLabel: '(Morning – Evening)',
-      duration: '14 Days',
-      instructions: 'Take 20 mins before meals.',
-    },
-  ];
-
-  const rows = mode === 'present' ? presentRows : previousRows;
-  const rxDate = mode === 'present' ? patient.appointmentDate : '02 Feb 2026';
-  const rxId = mode === 'present' ? 'RX-0520' : 'RX-0418';
-
-  return (
-    <div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+export const PrescriptionModal = ({ patient, medications, onClose, }) => {
+    const [mode, setMode] = useState('present');
+    const presentRows = medications.map((m, idx) => ({
+        sno: idx + 1,
+        name: m.name,
+        desc: `Gastroenterology targeted therapy for ${patient.diagnosis}.`,
+        dosage: m.name.toLowerCase().includes('ml') ? '15 ml' : '1 Tablet',
+        freqCode: m.freq.includes('BD') ? '1 – 0 – 1' : m.freq.includes('HS') ? '0 – 0 – 1' : '1 – 0 – 0',
+        freqLabel: m.freq,
+        duration: '30 Days',
+        instructions: m.freq.toLowerCase().includes('before')
+            ? 'Take 30 mins before breakfast.'
+            : m.freq.includes('HS')
+                ? 'Take at bedtime with water.'
+                : 'Take after food.',
+    }));
+    const previousRows = [
+        {
+            sno: 1,
+            name: 'Pantoprazole 40 mg',
+            desc: 'Proton pump inhibitor for gastric acid suppression.',
+            dosage: '1 Tablet',
+            freqCode: '1 – 0 – 0',
+            freqLabel: '(Morning)',
+            duration: '14 Days',
+            instructions: 'Take before breakfast.',
+        },
+        {
+            sno: 2,
+            name: 'Domperidone 10 mg',
+            desc: 'Prokinetic agent for reflux and early satiety.',
+            dosage: '1 Tablet',
+            freqCode: '1 – 0 – 1',
+            freqLabel: '(Morning – Evening)',
+            duration: '14 Days',
+            instructions: 'Take 20 mins before meals.',
+        },
+    ];
+    const rows = mode === 'present' ? presentRows : previousRows;
+    const rxDate = mode === 'present' ? patient.appointmentDate : '02 Feb 2026';
+    const rxId = mode === 'present' ? 'RX-0520' : 'RX-0418';
+    return (<div className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
       <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span className="w-10 h-10 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center">
-              <Pill className="w-5 h-5" />
+              <Pill className="w-5 h-5"/>
             </span>
             <div>
               <h3 className="text-lg font-bold text-slate-900">BloomLife Hospital</h3>
@@ -76,33 +58,19 @@ export const PrescriptionModal: React.FC<PrescriptionModalProps> = ({
 
           <div className="flex items-center gap-2.5">
             <div className="inline-flex items-center bg-slate-100 p-1 rounded-full border border-slate-200/80">
-              <button
-                onClick={() => setMode('previous')}
-                className={`px-3.5 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
-                  mode === 'previous'
-                    ? 'bg-[#6bb6d6] text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
+              <button onClick={() => setMode('previous')} className={`px-3.5 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${mode === 'previous'
+            ? 'bg-[#6bb6d6] text-white shadow-2xs'
+            : 'text-slate-600 hover:text-slate-900'}`}>
                 Previous
               </button>
-              <button
-                onClick={() => setMode('present')}
-                className={`px-3.5 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
-                  mode === 'present'
-                    ? 'bg-[#6bb6d6] text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
+              <button onClick={() => setMode('present')} className={`px-3.5 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${mode === 'present'
+            ? 'bg-[#6bb6d6] text-white shadow-2xs'
+            : 'text-slate-600 hover:text-slate-900'}`}>
                 Present
               </button>
             </div>
-            <button
-              onClick={onClose}
-              className="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer"
-              aria-label="Close"
-            >
-              <X className="w-4 h-4" />
+            <button onClick={onClose} className="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer" aria-label="Close">
+              <X className="w-4 h-4"/>
             </button>
           </div>
         </div>
@@ -113,7 +81,7 @@ export const PrescriptionModal: React.FC<PrescriptionModalProps> = ({
           <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
             <div className="flex items-center gap-2.5">
               <span className="w-8 h-8 rounded-full bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-                <User className="w-4 h-4" />
+                <User className="w-4 h-4"/>
               </span>
               <div className="min-w-0">
                 <p className="font-bold text-slate-900 truncate">{patient.name}</p>
@@ -125,7 +93,7 @@ export const PrescriptionModal: React.FC<PrescriptionModalProps> = ({
 
             <div className="flex items-center gap-2.5">
               <span className="w-8 h-8 rounded-full bg-slate-50 text-slate-500 flex items-center justify-center shrink-0">
-                <Calendar className="w-4 h-4" />
+                <Calendar className="w-4 h-4"/>
               </span>
               <div>
                 <p className="text-[10px] text-slate-400">Prescription Date</p>
@@ -135,7 +103,7 @@ export const PrescriptionModal: React.FC<PrescriptionModalProps> = ({
 
             <div className="flex items-center gap-2.5">
               <span className="w-8 h-8 rounded-full bg-slate-50 text-slate-500 flex items-center justify-center shrink-0">
-                <User className="w-4 h-4" />
+                <User className="w-4 h-4"/>
               </span>
               <div>
                 <p className="text-[10px] text-slate-400">Prescribed By</p>
@@ -145,7 +113,7 @@ export const PrescriptionModal: React.FC<PrescriptionModalProps> = ({
 
             <div className="flex items-center gap-2.5">
               <span className="w-8 h-8 rounded-full bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
-                <ClipboardList className="w-4 h-4" />
+                <ClipboardList className="w-4 h-4"/>
               </span>
               <div>
                 <p className="text-[10px] text-slate-400">Prescription ID</p>
@@ -169,8 +137,7 @@ export const PrescriptionModal: React.FC<PrescriptionModalProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {rows.map((r) => (
-                    <tr key={r.sno} className="hover:bg-slate-50/60">
+                  {rows.map((r) => (<tr key={r.sno} className="hover:bg-slate-50/60">
                       <td className="py-3.5 px-4 font-semibold text-slate-600">{r.sno}</td>
                       <td className="py-3.5 px-4">
                         <p className="font-bold text-slate-900">{r.name}</p>
@@ -183,8 +150,7 @@ export const PrescriptionModal: React.FC<PrescriptionModalProps> = ({
                       </td>
                       <td className="py-3.5 px-4 font-medium text-slate-700">{r.duration}</td>
                       <td className="py-3.5 px-4 text-slate-600">{r.instructions}</td>
-                    </tr>
-                  ))}
+                    </tr>))}
                 </tbody>
               </table>
             </div>
@@ -193,7 +159,7 @@ export const PrescriptionModal: React.FC<PrescriptionModalProps> = ({
           {/* Advice / Notes */}
           <div className="bg-white rounded-2xl border border-slate-200/80 p-4 flex flex-col sm:flex-row sm:items-center gap-4 text-xs">
             <div className="flex items-center gap-2 font-bold text-slate-800 shrink-0">
-              <FileText className="w-4 h-4 text-sky-600" />
+              <FileText className="w-4 h-4 text-sky-600"/>
               <span>Advice / Notes</span>
             </div>
             <ul className="space-y-1 text-slate-600">
@@ -206,20 +172,13 @@ export const PrescriptionModal: React.FC<PrescriptionModalProps> = ({
 
         {/* Footer */}
         <div className="px-6 py-3.5 border-t border-slate-100 bg-white flex items-center justify-end gap-2.5 text-xs">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50 cursor-pointer"
-          >
+          <button onClick={onClose} className="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50 cursor-pointer">
             Close
           </button>
-          <button
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#6bb6d6] hover:bg-[#57a5c7] text-white font-semibold cursor-pointer shadow-xs"
-          >
-            <Printer className="w-3.5 h-3.5" /> Print Prescription
+          <button onClick={() => window.print()} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#6bb6d6] hover:bg-[#57a5c7] text-white font-semibold cursor-pointer shadow-xs">
+            <Printer className="w-3.5 h-3.5"/> Print Prescription
           </button>
         </div>
       </div>
-    </div>
-  );
+    </div>);
 };
